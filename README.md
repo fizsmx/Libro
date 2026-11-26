@@ -9,19 +9,53 @@
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini_AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![PWA](https://img.shields.io/badge/PWA-Ready-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-38B2AC?style=for-the-badge)](./LICENSE)
 
 </div>
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  subgraph PWA["Next.js 16 PWA (Mobile & Desktop)"]
+    P1["Partner A Private Answers"]
+    P2["Partner B Private Answers"]
+    Dash["Dashboard, Traffic-Light Meter & Report"]
+    Admin["Admin Panel (/admin)"]
+  end
+
+  subgraph Backend["Next.js API Routes"]
+    RefAPI["/api/reflexion (Daily AI Summary)"]
+    AnaAPI["/api/analisis (Journey Insights)"]
+  end
+
+  subgraph Services["Cloud Services"]
+    Supa["Supabase (PostgreSQL + RLS + Auth)"]
+    Gemini["Google Gemini 2.0 Flash API"]
+  end
+
+  P1 --> Supa
+  P2 --> Supa
+  Dash --> Supa
+  Admin --> Supa
+  Dash --> RefAPI
+  Dash --> AnaAPI
+  RefAPI --> Gemini
+  AnaAPI --> Gemini
+```
 
 ---
 
 ## Key Features
 
 - **Private Couple Spaces** — Individual user authentication with invite-code pairing so each couple shares an isolated, private workspace.
-- **Structured 30-Day Journey (300 Prompts)** — 10 progressive questions per day; Day 1 is unlocked as a full free demo, while Days 2–30 unlock via single-use access codes.
+- **Structured 30-Day Journey (300 Prompts)** — 10 progressive questions per day (`src/data/program.json`); Day 1 is unlocked as a full free demo, while Days 2–30 unlock via single-use access codes.
 - **Privacy-First Answer Reveal** — Each partner answers privately first; shared reflection unlocks only once both partners submit their responses.
-- **AI-Assisted Daily Reflections** — Integrates **Google Gemini (`@google/generative-ai`)** via API routes (`/api/reflexion`, `/api/analisis`) to generate thoughtful, non-clinical daily summaries and insights.
-- **Connection Tracking** — 1–10 daily connection meter, traffic-light status indicator, progress visualization across all 30 days, and a final completion report.
-- **PWA & Admin Panel** — Installable mobile experience (`manifest.json` + Service Worker) plus an `/admin` dashboard to generate/manage single-use access codes and monitor high-level progress without exposing private couple answers.
+- **AI-Assisted Daily Reflections** — Integrates **Google Gemini (`gemini-2.0-flash`)** via `/api/reflexion` and `/api/analisis` to generate empathetic, non-clinical daily summaries and relationship insights.
+- **Connection Tracking** — 1–10 daily connection meter, traffic-light status indicator (`Semaforo`), progress visualization across all 30 days, and a final completion report.
+- **PWA & Admin Panel** — Installable mobile experience (`manifest.json` + Service Worker) plus an `/admin` dashboard to manage single-use access codes without accessing private couple answers.
 
 ---
 
@@ -36,28 +70,6 @@
 
 ---
 
-## Project Structure
-
-```text
-├── implementation_plan.md         # Architecture & product specification
-└── treinta-dias/
-    ├── public/
-    │   ├── manifest.json          # PWA metadata
-    │   ├── sw.js                  # Service Worker
-    │   └── recursos/              # Complementary interactive guides
-    └── src/app/
-        ├── activar/               # Single-use access code activation
-        ├── admin/                 # Access code & program administration
-        ├── comprar/               # Purchase & activation flow
-        ├── dashboard/             # 30-day progress & connection tracker
-        └── api/
-            ├── auth/register/     # User registration
-            ├── reflexion/         # Gemini AI daily reflection endpoint
-            └── analisis/          # Journey analysis endpoint
-```
-
----
-
 ## Getting Started
 
 ```bash
@@ -68,10 +80,8 @@ cd Libro/treinta-dias
 # 2. Install dependencies
 npm install
 
-# 3. Configure environment variables (.env.local)
-# NEXT_PUBLIC_SUPABASE_URL="your-supabase-url"
-# NEXT_PUBLIC_SUPABASE_ANON_KEY="your-supabase-anon-key"
-# GEMINI_API_KEY="your-gemini-api-key"
+# 3. Configure environment variables
+cp .env.example .env.local
 
 # 4. Run development server
 npm run dev
@@ -80,6 +90,10 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
+
+## License
+
+Released under the [MIT License](./LICENSE).
 
 <div align="center">
   Built by <a href="https://github.com/fizsmx"><strong>Fisbert Chavez (@fizsmx)</strong></a>
